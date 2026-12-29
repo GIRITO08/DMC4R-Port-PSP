@@ -1,0 +1,19 @@
+# Build artifacts
+psp_recomp/build/
+*.o
+*.elf
+*.prx
+*.PBP
+*.SFO
+
+# Logs and local captures
+*.log
+*.LOG
+
+# Game assets / releases (upload EBOOT.PBP + data via GitHub Releases)
+*.ipa
+release/
+subir/
+analysis/
+save/
+data/
