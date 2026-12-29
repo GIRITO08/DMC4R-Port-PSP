@@ -1,81 +1,74 @@
-<p align="center">
-  <img src="imagenes/dmc.jpeg" alt="Devil May Cry 4 refrain — PSP Edition" width="100%"/>
-</p>
+<div align="center">
 
-<h1 align="center">Devil May Cry 4 refrain — PSP Edition</h1>
+<img src="imagenes/dmc.jpeg" alt="Devil May Cry 4 refrain — PSP Edition" width="760" />
 
-Static ARMv7-to-MIPS recompilation port of **Devil May Cry 4 refrain** (iOS) running natively on **PlayStation Portable (PSP-2000 / PSP-3000 / PSP Go — 64 MB RAM)** and **PPSSPP**.
+# Devil May Cry 4 refrain — PSP Edition
 
----
+**Port nativo para PlayStation Portable**
 
-## Highlights & Performance (Real PSP-2000 Hardware)
+[![Platform](https://img.shields.io/badge/Platform-PSP--2000%20%7C%203000%20%7C%20Go%20%7C%20PPSSPP-blue.svg)](#requisitos-y-compatibilidad)
+[![Architecture](https://img.shields.io/badge/Recompilation-ARMv7%20%E2%86%92%20MIPS%20Allegrex-orange.svg)](#arquitectura-técnica)
 
-- **Menus:** 59.9 FPS locked
-- **Exploration & Combat:** 30.0 – 59.4 FPS
-- **Boss Fight (Berial):** 27.5 – 30.0 FPS (`sync = 0.0 ms`)
-- **Audio:** Dedicated high-priority PSP OpenAL mixer thread (`512`-sample low-latency buffer, BGM + SFX, 0.0 ms main-thread overhead)
-- **Graphics (`gles_psp.c`):**
-  - Triple-buffered 16-bit `GU_PSM_5650` framebuffers with async double-buffered `GU_SEND` CPU+GPU overlap
-  - Native PSP hardware paletted textures (`GU_PSM_T8` / `GU_PSM_T4` + `GU_PSM_4444` CLUT) at native resolution (up to 512×512)
-  - In-place 8-row band texture swizzling + 896 KB on-chip VRAM eDRAM texture residency cache
-  - Hardware `GU_ALPHA_TEST` discard on transparent blended particles/fire
-  - Adaptive floor subdivision + isolated 1 MB static stage mesh cache
-  - On-screen iPhone touch controls automatically hidden during combat (keeping HUD, map/compass, and pause icon)
-- **CPU (`recomp_helpers.h`, `gen/recomp_01.c`):**
-  - Branchless MIPS `lwl`/`lwr` + `swl`/`swr` unaligned memory helpers
-  - Native C/FPU fast-paths for all 4 skeletal skinning & mesh transform branches (`fn_0120E4`) and Q12 4×4 matrix multiplication (`fn_012A64`)
-  - Direct kernel `sceIoRead` + 2,781-entry FNV-1a `data/` directory hash table for fast loading from Memory Stick
+*Ejecución nativa de **Devil May Cry 4 refrain** (iOS) en hardware real de PSP y **PPSSPP** mediante recompilación estática ARMv7 → MIPS, traducción OpenGL ES → `sceGu` y mezclador OpenAL dedicado.*
+
+</div>
 
 ---
 
-## Controls
+## Descripción general
 
-| PSP Button | Action (Combat) | Action (Menus) |
+**Devil May Cry 4 refrain — PSP Edition** es un port comunitario para PlayStation Portable que ejecuta **Devil May Cry 4 refrain** (versión de iOS) recompilado estáticamente de **ARMv7** a código nativo **MIPS Allegrex (PSP)**. Incluye una capa de renderizado **OpenGL ES sobre PSP GU (`gles_psp.c`)**, un hilo de audio **OpenAL** dedicado de baja latencia y optimizaciones de CPU y lectura directa para aprovechar los **64 MB de RAM** de los modelos Slim/3000/Go y PPSSPP.
+
+---
+
+## Requisitos y compatibilidad
+
+### Hardware compatible
+- **PSP-2000 (Slim)**, **PSP-3000** y **PSP Go** con Custom Firmware (CFW).
+- **PPSSPP** (Windows, Linux, macOS, Android).
+
+> **Nota de memoria:** Este port requiere **64 MB de RAM**. **No es compatible con PSP-1000 (Fat)** debido a su límite de 32 MB de RAM.
+
+### Archivos necesarios
+- El ejecutable `EBOOT.PBP` y la carpeta `data/` dentro de `DMC4_REFRAIN_PSP/`.
+
+---
+
+## Características principales
+
+### Gráficos y renderizado (`gles_psp.c`)
+- **Triple buffering y solapamiento CPU+GPU:** Framebuffers de 16 bits (`GU_PSM_5650`) con triple buffering y envíos `GU_SEND` asíncronos en doble buffer.
+- **Texturas paletizadas por hardware:** Soporte nativo para texturas indexadas de PSP (`GU_PSM_T8` / `GU_PSM_T4` + CLUT `GU_PSM_4444`) a resolución nativa (hasta 512×512).
+- **Swizzling y caché eDRAM:** *Texture swizzling* in-place en bandas de 8 filas con caché de residencia en la **eDRAM (VRAM)** de 896 KB.
+- **Alpha test y geometría optimizada:** Descarte por hardware mediante `GU_ALPHA_TEST` para partículas/fuego transparentes, subdivisión adaptativa de suelos y caché aislado de 1 MB para mallas estáticas de escenario.
+- **Interfaz limpia en combate:** Ocultamiento automático de los controles táctiles de iPhone durante el combate (manteniendo el HUD, mapa/brújula e icono de pausa).
+
+### Audio y CPU
+- **Audio dedicado (`OpenAL`):** Hilo de alta prioridad en PSP con buffer de baja latencia de `512` muestras (BGM + SFX) y `0.0 ms` de sobrecarga en el hilo principal.
+- **Accesos a memoria sin saltos:** Helpers MIPS sin ramificaciones (`lwl`/`lwr` + `swl`/`swr`) para lecturas y escrituras no alineadas.
+- **Rutas rápidas en C/FPU:** Aceleración nativa para las 4 ramas de *skeletal skinning* y transformación de mallas (`fn_0120E4`), así como multiplicación de matrices 4×4 en Q12 (`fn_012A64`).
+- **Carga rápida desde Memory Stick:** Lectura directa mediante kernel `sceIoRead` y tabla hash FNV-1a de 2,781 entradas para el directorio `data/`.
+
+---
+
+## Controles en PSP
+
+| Botón PSP | Acción (Combate) | Acción (Menús) |
 | :--- | :--- | :--- |
-| **Analog Stick / D-Pad** | Move Nero | Move cursor |
-| **Square / Triangle** | Attack (Sword / Blue Rose) | — |
-| **Cross** | Jump / Dodge | Tap / Confirm |
-| **Circle** | Devil Bringer / Buster | — |
-| **L** | Jump / Dodge | — |
+| **Stick Analógico / D-Pad** | Mover a Nero | Mover cursor |
+| **Cuadrado (`□`) / Triángulo (`△`)** | Atacar (Espada / Blue Rose) | — |
+| **Equis (`X`)** | Saltar / Esquivar | Tocar / Confirmar |
+| **Círculo (`○`)** | Devil Bringer / Buster | — |
+| **L** | Saltar / Esquivar | — |
 | **R** | Devil Trigger | — |
-| **Start** | Pause / Menu | — |
+| **Start** | Pausa / Menú | — |
 
 ---
 
-## Installation (PSP-2000 / 3000 / Go & PPSSPP)
+## Instalación y uso
 
-1. Download the release package (`DMC4_REFRAIN_PSP`) from **GitHub Releases**.
-2. Copy the `DMC4_REFRAIN_PSP` folder to:
-   ```
+### En PSP real (2000 / 3000 / Go) o PPSSPP
+1. Descarga el paquete de la release (`DMC4_REFRAIN_PSP`) desde la sección **GitHub Releases**.
+2. Copia la carpeta `DMC4_REFRAIN_PSP` en tu Memory Stick:
+   ```text
    ms0:/PSP/GAME/DMC4_REFRAIN_PSP/
-   ```
-   *(Make sure `EBOOT.PBP` and the `data/` folder are inside `DMC4_REFRAIN_PSP/`.)*
-3. Launch from the PSP XMB (requires CFW on a 64 MB PSP Slim/3000/Go, or PPSSPP).
-
----
-
-## Building from Source
-
-Requires the **PSPSDK / pspdev** toolchain (`psp-gcc`, `pack-pbp`, `psp-fixup-imports`).
-
-1. Update `$PSPDEV` in `psp_recomp/build.ps1` to point to your local `pspdev` installation.
-2. Run:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\psp_recomp\build.ps1
-   ```
-3. The compiled `EBOOT.PBP` is generated in `psp_recomp/build/EBOOT.PBP` and copied to `release/DMC4_REFRAIN_PSP/EBOOT.PBP`.
-
----
-
-## Repository Structure
-
-```
-.
-├── imagenes/          # Logo & screenshots
-├── img/               # XMB ICON0.PNG and PIC1.PNG
-├── psp_recomp/
-│   ├── build.ps1      # PSP build script
-│   └── src/           # C runtime (GLES->GU, OpenAL, iOS runtime, main) & recompiled ARM->C sources
-├── .gitignore
-└── README.md
-```
